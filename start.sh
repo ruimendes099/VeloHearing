@@ -2,7 +2,16 @@
 # Start the test web app in a GitHub Codespace, make port 8000 public, print URL and password.
 cd "$(dirname "$0")"
 pkill -f "velohearing\.webapp" && sleep 2
-export VH_PASSWORD="${VH_PASSWORD:-$(openssl rand -hex 8)}"
+# Password: asked once, then reused from .vh_password (gitignored, never committed).
+# To change it, delete that file.
+if [[ ! -s .vh_password ]]; then
+    pw=""
+    while [[ ${#pw} -lt 12 ]]; do
+        read -rp "Escolhe a password (12+ caracteres): " pw || exit 1
+    done
+    (umask 077; printf '%s\n' "$pw" >.vh_password)
+fi
+export VH_PASSWORD="$(<.vh_password)"
 nohup python -m velohearing.webapp >/tmp/vh.log 2>&1 &
 pid=$!
 sleep 8
