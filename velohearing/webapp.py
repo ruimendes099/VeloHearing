@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from .analyze import analyze_case
@@ -95,7 +95,8 @@ def create_app(cfg: Config, password: str, analyze=analyze_case) -> FastAPI:
             done = j["status"] == "concluído"
             pending = j["status"] in ("em fila", "a processar")
             busy |= pending
-            links = f' · <a href="/report/{j["id"]}">relatório</a>' if done else ""
+            links = (f' · <a href="/transcript/{j["id"]}">transcrição</a>'
+                     f' · <a href="/report/{j["id"]}">relatório</a>') if done else ""
             if not pending:
                 links += (f' · <form class="i" method="post" action="/delete/{j["id"]}">'
                           '<button>apagar</button></form>')
@@ -117,6 +118,16 @@ def create_app(cfg: Config, password: str, analyze=analyze_case) -> FastAPI:
               "created": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")})
         jobs.put(case_id)
         return RedirectResponse("/", status_code=303)
+
+    @app.get("/transcript/{case_id}")
+    def transcript(case_id: str):
+        job = get_job(case_id)
+        if "report" not in job:
+            raise HTTPException(404)
+        path = Path(job["report"].removesuffix(".relatorio.md") + ".analysis.json")
+        lines = json.loads(path.read_text())["transcript"]
+        # plain text, so it opens in the browser and nothing in it is run as markup
+        return PlainTextResponse("\n".join(lines) + "\n")
 
     @app.get("/report/{case_id}")
     def report(case_id: str):

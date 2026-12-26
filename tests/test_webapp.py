@@ -20,6 +20,7 @@ def test_upload_report_delete(tmp_path):
         out = cfg.outputs_dir / case_id
         out.mkdir(parents=True)
         (out / "r.relatorio.md").write_text("relatório")
+        (out / "r.analysis.json").write_text('{"transcript": ["[00:00:00.000] olá"]}')
         return [out / "r.relatorio.md"]
 
     wav = tmp_path / "teste.wav"
@@ -35,5 +36,6 @@ def test_upload_report_delete(tmp_path):
             time.sleep(0.1)
         case = next(cfg.data_dir.iterdir()).name
         assert c.get(f"/report/{case}", auth=AUTH).text == "relatório"
+        assert c.get(f"/transcript/{case}", auth=AUTH).text == "[00:00:00.000] olá\n"
         c.post(f"/delete/{case}", auth=AUTH)
         assert not list(cfg.data_dir.iterdir())
