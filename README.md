@@ -64,3 +64,13 @@ as "por rever". On 4 CPU cores the three agents take about 2× the recording's l
 ```bash
 .venv/bin/python -m pytest
 ```
+
+## Web app for testing
+
+```bash
+VH_PASSWORD='long-password-here' .venv/bin/python -m velohearing.webapp
+cloudflared tunnel --url http://127.0.0.1:8000   # temporary public HTTPS URL to share
+```
+
+Any user name works; the password is `VH_PASSWORD`. Use non-confidential recordings only:
+the tunnel provider terminates TLS.

@@ -9,3 +9,6 @@ torch==2.14.0+cpu
 transformers==5.17.0
 anthropic==1.8.0
 pydantic==2.13.5
+fastapi==0.168.5
+uvicorn==0.58.0
+python-multipart==0.0.37
