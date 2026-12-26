@@ -31,7 +31,7 @@ PAGE = """<!doctype html><html lang="pt"><meta charset="utf-8">
 li{{margin:.8em 0}}form.i{{display:inline}}small{{color:#666}}</style>
 <h1>VeloHearing — testes</h1>
 <form method="post" action="/upload" enctype="multipart/form-data">
-<p><input type="file" name="audio" accept="audio/*,video/mp4" required>
+<p><input type="file" name="audio" required>
 <p><label><input type="checkbox" name="review" value="1"> Revisão de texto
 (envia o texto, não o áudio, para a API da Anthropic)</label>
 <p><button>Transcrever</button></form>
