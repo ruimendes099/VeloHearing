@@ -4,6 +4,7 @@ numpy==2.5.3
 PyYAML==6.0.3
 soundfile==0.14.0
 faster-whisper==1.2.1
+av==18.1.1  # faster-whisper 1.2.1 breaks on av 19
 rapidfuzz==3.14.6
 torch==2.14.0+cpu
 transformers==5.17.0
